@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>WARD -01 Waste Segregation</title>
+  <script src="https://www.gstatic.com/firebasejs/10.5.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.5.2/firebase-firestore-compat.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+    h2 {
+      color: #2c3e50;
+    }
+    form {
+      margin-bottom: 30px;
+    }
+    input, select, button {
+      margin: 5px 0;
+      padding: 8px;
+      width: 300px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-top: 20px;
+    }
+    th, td {
+      border: 1px solid #aaa;
+      padding: 8px;
+      text-align: left;
+    }
+    th {
+      background-color: #f2f2f2;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>WARD -01 Waste Segregation Entry</h2>
+  <form id="wasteForm">
+    <input type="text" name="name" placeholder="Name" required><br>
+    <input type="text" name="street" placeholder="Street Name" required><br>
+    <input type="text" name="house" placeholder="House Number" required><br>
+    <select name="status" required>
+      <option value="">Select Status</option>
+      <option value="Proper">Proper</option>
+      <option value="Improper">Improper</option>
+    </select><br>
+    <input type="datetime-local" name="datetime" required><br>
+    <button type="submit">Submit</button>
+  </form>
+
+  <h2>WARD -01 Dashboard</h2>
+  <table id="dataTable">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Street</th>
+        <th>House No</th>
+        <th>Status</th>
+        <th>Date & Time</th>
+        <th>Timestamp</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyAlvZRcOvAbDqlFAHbTipwcWgFitoAuu70",
+      authDomain: "clean-india-e92d8.firebaseapp.com",
+      projectId: "clean-india-e92d8",
+      storageBucket: "clean-india-e92d8.firebasestorage.app",
+      messagingSenderId: "588351395001",
+      appId: "1:588351395001:web:e226570984fae5d1bd7768"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // Submit form data
+    document.getElementById("wasteForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const data = {};
+      formData.forEach((value, key) => {
+        data[key] = value;
+      });
+      data["timestamp"] = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
+
+      db.collection("WASTE SEGREGATION").doc("WARD -01").collection("entries").add(data)
+        .then(() => {
+          alert("✅ Data submitted successfully!");
+          e.target.reset();
+          loadData(); // Refresh dashboard
+        })
+        .catch((error) => {
+          console.error("❌ Error submitting data: ", error);
+        });
+    });
+
+    // Load dashboard data
+    function loadData() {
+      const tableBody = document.querySelector("#dataTable tbody");
+      tableBody.innerHTML = "";
+
+      db.collection("WASTE SEGREGATION").doc("WARD -01").collection("entries")
+        .orderBy("timestamp", "desc")
+        .get()
+        .then((querySnapshot) => {
+          querySnapshot.forEach((doc) => {
+            const data = doc.data();
+            const row = document.createElement("tr");
+            row.innerHTML = `
+              <td>${data.name || ""}</td>
+              <td>${data.street || ""}</td>
+              <td>${data.house || ""}</td>
+              <td>${data.status || ""}</td>
+              <td>${data.datetime || ""}</td>
+              <td>${data.timestamp || ""}</td>
+            `;
+            tableBody.appendChild(row);
+          });
+        })
+        .catch((error) => {
+          console.error("❌ Error loading data: ", error);
+        });
+    }
+
+    // Initial load
+    loadData();
+  </script>
+</body>
+</html>
