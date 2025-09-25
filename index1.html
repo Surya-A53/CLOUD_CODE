@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Waste Segregation Form</title>
+  <script src="https://www.gstatic.com/firebasejs/10.5.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.5.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  <h2>WARD -01 Waste Segregation Entry</h2>
+  <form id="wasteForm">
+    <input type="text" name="name" placeholder="Name" required><br>
+    <input type="text" name="street" placeholder="Street Name" required><br>
+    <input type="text" name="house" placeholder="House Number" required><br>
+    <select name="status" required>
+      <option value="">Select Status</option>
+      <option value="Proper">Proper</option>
+      <option value="Improper">Improper</option>
+    </select><br>
+    <input type="datetime-local" name="datetime" required><br>
+    <button type="submit">Submit</button>
+  </form>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyAlvZRcOvAbDqlFAHbTipwcWgFitoAuu70",
+      authDomain: "clean-india-e92d8.firebaseapp.com",
+      projectId: "clean-india-e92d8",
+      storageBucket: "clean-india-e92d8.firebasestorage.app",
+      messagingSenderId: "588351395001",
+      appId: "1:588351395001:web:e226570984fae5d1bd7768"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    document.getElementById("wasteForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const data = {};
+      formData.forEach((value, key) => {
+        data[key] = value;
+      });
+      data["timestamp"] = new Date();
+
+      db.collection("WASTE SEGREGATION").doc("WARD -01").collection("entries").add(data)
+        .then(() => {
+          alert("✅ Data submitted successfully!");
+          e.target.reset();
+        })
+        .catch((error) => {
+          console.error("❌ Error submitting data: ", error);
+        });
+    });
+  </script>
+</body>
+</html>
